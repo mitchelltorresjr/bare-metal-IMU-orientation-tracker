@@ -1,0 +1,12 @@
+.idea/
+
+# Compiled files
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+
+# Build directories
+build/
+cmake-build-*/
