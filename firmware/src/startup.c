@@ -16,11 +16,13 @@ __attribute__((naked, noreturn)) void _reset(void) {
 
 extern void SysTick_Handler(void);  // Defined in scheduler.h
 extern void _estack(void);          // Defined in link.ld
-extern void TIM2_Handler(void);     //defined in main.c
+//extern void TIM2_Handler(void);     //defined in main.c
+extern void EXTI1_IRQHandler(void);
+
 
 // 16 standard and 91 STM32-specific handlers
 __attribute__((section(".vectors"))) void (*const tab[16 + 85])(void) = {
     [0] = _estack,
     [1] = _reset,
-    [15] = SysTick_Handler,
-    [44] = TIM2_Handler};
+    [23] = EXTI1_IRQHandler
+};

@@ -3,3 +3,84 @@
 //
 
 #include "../inc/gyro.h"
+#include "../inc/util.h"
+#include "../inc/gpio.h"
+#include "../inc/exti.h"
+#include "../inc/nvic.h"
+
+#include <stdint.h>
+#include <stdio.h>
+
+#include "../inc/spi.h"
+#include "../inc/syscfg.h"
+
+
+void gyro_init() {
+
+
+    gpioA_MODER_state(1, GPIO_MODE_DEFAULT);
+
+    //SYSCFGEN
+    RCC1->APB2ENR |= BIT(14);
+    SYSCFG1->EXTICR1 &= ~(BIT(4) | BIT(5) | BIT(6) | BIT(7));
+    //enables pin A1 to accept interrupt signals externally
+
+    EXTI1->RTSR |= BIT(1);
+    //detects interrupt on rising edge
+    EXTI1->IMR |= BIT(1);
+    //checks if IMR is enabled to see if it should send an interrupt to the CPU
+    EXTI1->PR = BIT(1);
+    //clearing PR here in case of any glitch, and in ISR
+
+    NVIC1->ISER[0] |= BIT(7);
+
+
+    //int enable
+    uint8_t CTRL3 = SPI_read(0x22);
+    CTRL3 |= BIT(3);
+    SPI_write(0x22, CTRL3);
+
+
+
+    uint8_t CTRL1 = SPI_read(0x20);
+    CTRL1 |= BIT(3); //DR BW default at 00 00 for 100 MHz sampling
+    //check manually, ai said it was incomplete (it wasn't)
+    SPI_write(0x20, CTRL1);
+    //printf("%u\r\n", SPI_read(0x20));
+
+
+
+}
+
+
+
+ gyroData gyro_read() {
+//consider a burst read for consistent data since INT2 line drops low after you call SPI_read once, meaning that we only have until the next time the INT2 line goes high (the next sample)
+    // to call the other SPI_reads for the data. taking longer than that will mean we read partially from one sample and partially for another.
+    gyroData data;
+
+    uint8_t tempXlo = SPI_read(0x28);
+    uint8_t tempXhi = SPI_read(0x29);
+    int16_t Xhi = (tempXhi << 8);
+    int16_t x = ((int16_t)(Xhi | tempXlo));
+
+    data.x = x;
+
+    uint8_t tempYlo = SPI_read(0x2A);
+    uint8_t tempYhi = SPI_read(0x2B);
+    int16_t Yhi = (tempYhi << 8);
+    int16_t y = ((int16_t)(Yhi | tempYlo));
+
+    data.y = y;
+
+    uint8_t tempZlo = SPI_read(0x2C);
+    uint8_t tempZhi = SPI_read(0x2D);
+    int16_t Zhi = (uint16_t)tempZhi << 8;
+    int16_t z = ((int16_t)(Zhi | tempZlo));
+
+    data.z = (int16_t)z;
+
+    return data;
+
+
+}

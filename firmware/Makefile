@@ -4,7 +4,7 @@ CFLAGS  ?=  -W -Wall -Wextra -Werror -Wundef -Wshadow -Wdouble-promotion \
             -mcpu=cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16 $(EXTRA_CFLAGS)
 LDFLAGS ?= -Tlink.ld -nostartfiles -nostdlib --specs nano.specs -lc -lgcc \
            -u _printf_float -Wl,--gc-sections -Wl,-Map=$@.map
-SOURCES = main.c startup.c syscalls.c adc.c led.c pwm.c scheduler.c state.c uart.c spi.c
+SOURCES = $(wildcard src/*.c)
 
 ifeq ($(OS),Windows_NT)
   RM = cmd /C del /Q /F

@@ -1,11 +1,11 @@
 
 #include <sys/stat.h>
 
-#include "hal.h"
+#include "../inc/uart.h"
 
 int _write(int fd, char *ptr, int len) {
     if (fd == 1) {
-        uart_write_buf(UART2, ptr, (size_t) len);
+       UART_write_buf((uint8_t *)ptr, (size_t) len);
         return len;
     }
     return -1;

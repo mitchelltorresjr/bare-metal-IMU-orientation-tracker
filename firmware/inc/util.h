@@ -1,0 +1,12 @@
+//
+// Created by mitch on 12/4/2026.
+//
+
+#ifndef STM32_MOTION_FLUID_CONTROLLER_UTIL_H
+#define STM32_MOTION_FLUID_CONTROLLER_UTIL_H
+
+#define BIT(X) (1U << (X))
+
+
+
+#endif //STM32_MOTION_FLUID_CONTROLLER_UTIL_H
