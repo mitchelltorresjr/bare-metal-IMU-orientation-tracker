@@ -48,6 +48,11 @@ void gyro_init() {
     SPI_write(0x20, CTRL1);
     //printf("%u\r\n", SPI_read(0x20));
 
+    uint8_t CTRL4 = SPI_read(0x23);
+    CTRL4 &= (uint8_t)(CTRL4 & ~(BIT(5) | BIT(4)));
+    CTRL4 |= (uint8_t)BIT(5);
+    SPI_write(0x23, CTRL4);
+
 
 
 }

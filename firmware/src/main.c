@@ -4,6 +4,7 @@
 #include "../inc/gyro.h"
 #include "../inc/spi.h"
 #include "../inc/exti.h"
+#include <inttypes.h>
 
 volatile uint8_t gyro_ready = 0;
 
@@ -25,7 +26,7 @@ int main(void) {
     UART_init();
 
     SPI_init();
-   gyro_init();
+    gyro_init();
 
     printf("test\r\n");
 
@@ -37,30 +38,40 @@ int main(void) {
 
     while (1) {
 /*
-        int64_t xAvg = 0;
-        int64_t yAvg = 0;
-        int64_t zAvg = 0;
+        int xAvg = 0;
+        int yAvg = 0;
+        int zAvg = 0;
 
         int samplecount = 0;
+
+       // int sumofsqaures = 0;
+       // int difference = 0;
+
+        float xDPS = 0;
+        float yDPS = 0;
+        float zDPS = 0;
 */
-        //while (samplecount < 100){
 
-        if (gyro_ready == 1) {
-            gyro_ready = 0;
+            if (gyro_ready == 1) {
+                gyro_ready = 0;
 
-            gyroData data = gyro_read();
-            printf("X: %d\n Y: %d\n Z: %d\n\r", data.x, data.y, data.z);
+                gyroData data = gyro_read();
 
-            /*
-            xAvg += data.x;
-            yAvg += data.y;
-            zAvg += data.z;
 
-            samplecount++;
-            */
+                float x_dps = (data.x - 38) * 0.070f;
+                float y_dps = (data.y + 70) * 0.070f;
+                float z_dps = (data.z - 4) * 0.070f;
 
+                printf("Xdps: %f\n Ydps: %f\n Zdps: %f\n\r", (double)x_dps, (double)y_dps, (double)z_dps);
+
+/*
+                xAvg += (data.x - 38); // offset of 38
+                yAvg += (data.y + 70); // offset of -70
+                zAvg += (data.z - 4); // offset of 4
+
+                samplecount++;
+                */
         }
-        //}
 
         //printf("X: %d\n Y: %d\n Z: %d\n\r", xAvg/100, yAvg/100, zAvg/100);
 
