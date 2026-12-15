@@ -6,12 +6,27 @@
 #include "../inc/exti.h"
 #include <inttypes.h>
 
+#include "../inc/tim.h"
+
 volatile uint8_t gyro_ready = 0;
+
+static uint32_t prev_t = 0;
+static uint32_t has_prev = 0;
+volatile uint32_t u_timegap = 0;
 
 extern void EXTI1_IRQHandler(void) {
     if (EXTI1->PR & BIT(1)) {
         EXTI1->PR = BIT(1); // first check if its 1, then clear it with = BIT(1)
+
+        uint32_t now = TIM2->CNT;
+        if (has_prev) {
+            u_timegap = now - prev_t;
+        }
+        prev_t = now;
+        has_prev = 1;
+
         gyro_ready = 1;
+
     }
 }
 
@@ -27,6 +42,7 @@ int main(void) {
 
     SPI_init();
     gyro_init();
+    tim2_init();
 
     printf("test\r\n");
 
@@ -34,7 +50,9 @@ int main(void) {
 
     printf("%u\r\n", address);
 
-    gyro_ready = 1;
+    int64_t x_angle_udeg = 0;
+    int64_t y_angle_udeg = 0;
+    int64_t z_angle_udeg = 0;
 
     while (1) {
 /*
@@ -46,35 +64,44 @@ int main(void) {
 
        // int sumofsqaures = 0;
        // int difference = 0;
-
-        float xDPS = 0;
-        float yDPS = 0;
-        float zDPS = 0;
 */
+        int count = 0;
 
+        while (count < 500) {
             if (gyro_ready == 1) {
                 gyro_ready = 0;
 
                 gyroData data = gyro_read();
 
 
-                float x_dps = (data.x - 38) * 0.070f;
-                float y_dps = (data.y + 70) * 0.070f;
-                float z_dps = (data.z - 4) * 0.070f;
+                int32_t x_mdps = (data.x - 38) * 70;
+                int32_t y_mdps = (data.y + 74) * 70;
+                int32_t z_mdps = (data.z - 4) * 70;
 
-                printf("Xdps: %f\n Ydps: %f\n Zdps: %f\n\r", (double)x_dps, (double)y_dps, (double)z_dps);
+                x_angle_udeg += (int64_t)x_mdps * u_timegap/1000;
+                y_angle_udeg += (int64_t)y_mdps * u_timegap/1000;
+                z_angle_udeg += (int64_t)z_mdps * u_timegap/1000;
 
-/*
-                xAvg += (data.x - 38); // offset of 38
-                yAvg += (data.y + 70); // offset of -70
-                zAvg += (data.z - 4); // offset of 4
+                //printf("%lu\r\n", (unsigned long)u_timegap);
 
-                samplecount++;
-                */
+                //printf("Xmdps: %ld\n Ymdps: %ld\n Zmdps: %ld\r\n", (long)x_mdps, (long)y_mdps, (long)z_mdps);
+
+                printf("Xangle: %ld\n Yangle: %ld\n Zangle: %ld\r\n", (long)x_angle_udeg, (long)y_angle_udeg, (long)z_angle_udeg);
+
+
+                /*
+                                xAvg += (data.x - 38); // offset of 38
+                                yAvg += (data.y + 70); // offset of -70
+                                zAvg += (data.z - 4); // offset of 4
+
+                                samplecount++;
+                                */
+                count++;
+            }
         }
 
         //printf("X: %d\n Y: %d\n Z: %d\n\r", xAvg/100, yAvg/100, zAvg/100);
-
+break;
     }
 
     return 0;

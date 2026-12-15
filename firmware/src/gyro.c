@@ -43,15 +43,17 @@ void gyro_init() {
 
 
     uint8_t CTRL1 = SPI_read(0x20);
-    CTRL1 |= BIT(3); //DR BW default at 00 00 for 100 MHz sampling
+    CTRL1 |= BIT(3) | BIT(4) | BIT(5) | BIT(6); //200Hz, 70Hz cutoff
     //check manually, ai said it was incomplete (it wasn't)
     SPI_write(0x20, CTRL1);
     //printf("%u\r\n", SPI_read(0x20));
 
     uint8_t CTRL4 = SPI_read(0x23);
     CTRL4 &= (uint8_t)(CTRL4 & ~(BIT(5) | BIT(4)));
-    CTRL4 |= (uint8_t)BIT(5);
+    CTRL4 |= (uint8_t)BIT(5); // set dps to 2000
     SPI_write(0x23, CTRL4);
+
+    gyro_read();
 
 
 
