@@ -18,11 +18,13 @@ extern void SysTick_Handler(void);  // Defined in scheduler.h
 extern void _estack(void);          // Defined in link.ld
 //extern void TIM2_Handler(void);     //defined in main.c
 extern void EXTI1_IRQHandler(void);
+extern void EXTI0_IRQHandler(void);
 
 
 // 16 standard and 91 STM32-specific handlers
 __attribute__((section(".vectors"))) void (*const tab[16 + 85])(void) = {
     [0] = _estack,
     [1] = _reset,
+    [22] = EXTI0_IRQHandler,
     [23] = EXTI1_IRQHandler
 };

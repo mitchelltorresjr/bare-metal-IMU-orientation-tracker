@@ -44,9 +44,12 @@ typedef struct {
 
 void SPI_init();
 
-uint8_t SPI_read(uint8_t address);
+#define GYRO 4
+#define ACCEL 8
 
-void SPI_write(uint8_t address, uint8_t data);
+uint8_t SPI_read(uint8_t address, uint8_t cs_pin);
+
+void SPI_write(uint8_t address, uint8_t data, uint8_t cs_pin);
 
 
 #endif //STM32_MOTION_FLUID_CONTROLLER_SPI_H

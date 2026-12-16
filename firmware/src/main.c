@@ -6,13 +6,22 @@
 #include "../inc/exti.h"
 #include <inttypes.h>
 
+#include "../inc/accel.h"
 #include "../inc/tim.h"
 
 volatile uint8_t gyro_ready = 0;
+volatile uint8_t accel_ready = 0;
 
 static uint32_t prev_t = 0;
 static uint32_t has_prev = 0;
 volatile uint32_t u_timegap = 0;
+
+extern void EXTI0_IRQHandler(void) {
+    if (EXTI1->PR & BIT(0)){
+        EXTI1->PR = BIT(0);
+        accel_ready = 1;
+    }
+}
 
 extern void EXTI1_IRQHandler(void) {
     if (EXTI1->PR & BIT(1)) {
@@ -43,10 +52,11 @@ int main(void) {
     SPI_init();
     gyro_init();
     tim2_init();
+    accel_init();
 
     printf("test\r\n");
 
-    uint8_t address = SPI_read(0x0F);
+    uint8_t address = SPI_read(0x0F, GYRO);
 
     printf("%u\r\n", address);
 

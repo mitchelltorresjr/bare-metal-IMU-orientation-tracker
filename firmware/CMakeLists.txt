@@ -25,4 +25,6 @@ add_executable(stm32_motion_fluid_controller src/main.c
         src/nvic.c
         inc/nvic.h
         src/tim.c
-        inc/tim.h)
+        inc/tim.h
+        src/accel.c
+        inc/accel.h)

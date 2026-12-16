@@ -10,6 +10,11 @@ pins on the stm32. USART2, however, uses st-link (a seperate mcu) in place of th
 The pins that correspond to the arduino headers are easy to access and route to SPI1's functions using GPIOAF. I also wanted to minimize the 
 amount of GPIO banks I need to use to save time, and keeping the SPI within PA0 - PA16 was perfectly reasonable here.
 
+# SELECTED TIM2
+## Alternatives considered : TIM1,3-x
+### Reason: 32 bit timer
+Using a 32 bit timer makes it so we need not worry about accounting for a wraparound since it takes much longer to overflow compared to a 16 bit timer.
+
 # General Method for Problem Solving
 Whenever you work with a new peripheral, ask:
 1. What clock does it need?

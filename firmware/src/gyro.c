@@ -36,22 +36,23 @@ void gyro_init() {
 
 
     //int enable
-    uint8_t CTRL3 = SPI_read(0x22);
+    uint8_t CTRL3 = SPI_read(0x22, GYRO);
     CTRL3 |= BIT(3);
-    SPI_write(0x22, CTRL3);
+    SPI_write(0x22, CTRL3, GYRO);
 
 
 
-    uint8_t CTRL1 = SPI_read(0x20);
+    uint8_t CTRL1 = SPI_read(0x20, GYRO);
     CTRL1 |= BIT(3) | BIT(4) | BIT(5) | BIT(6); //200Hz, 70Hz cutoff
     //check manually, ai said it was incomplete (it wasn't)
-    SPI_write(0x20, CTRL1);
+    SPI_write(0x20, CTRL1, GYRO);
     //printf("%u\r\n", SPI_read(0x20));
 
-    uint8_t CTRL4 = SPI_read(0x23);
+    uint8_t CTRL4 = SPI_read(0x23, GYRO);
     CTRL4 &= (uint8_t)(CTRL4 & ~(BIT(5) | BIT(4)));
     CTRL4 |= (uint8_t)BIT(5); // set dps to 2000
-    SPI_write(0x23, CTRL4);
+    CTRL4 |= BIT(7);
+    SPI_write(0x23, CTRL4, GYRO);
 
     gyro_read();
 
@@ -66,22 +67,22 @@ void gyro_init() {
     // to call the other SPI_reads for the data. taking longer than that will mean we read partially from one sample and partially for another.
     gyroData data;
 
-    uint8_t tempXlo = SPI_read(0x28);
-    uint8_t tempXhi = SPI_read(0x29);
+    uint8_t tempXlo = SPI_read(0x28, GYRO);
+    uint8_t tempXhi = SPI_read(0x29, GYRO);
     int16_t Xhi = (tempXhi << 8);
     int16_t x = ((int16_t)(Xhi | tempXlo));
 
     data.x = x;
 
-    uint8_t tempYlo = SPI_read(0x2A);
-    uint8_t tempYhi = SPI_read(0x2B);
+    uint8_t tempYlo = SPI_read(0x2A, GYRO);
+    uint8_t tempYhi = SPI_read(0x2B,GYRO);
     int16_t Yhi = (tempYhi << 8);
     int16_t y = ((int16_t)(Yhi | tempYlo));
 
     data.y = y;
 
-    uint8_t tempZlo = SPI_read(0x2C);
-    uint8_t tempZhi = SPI_read(0x2D);
+    uint8_t tempZlo = SPI_read(0x2C, GYRO);
+    uint8_t tempZhi = SPI_read(0x2D, GYRO);
     int16_t Zhi = (uint16_t)tempZhi << 8;
     int16_t z = ((int16_t)(Zhi | tempZlo));
 

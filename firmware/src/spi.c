@@ -10,7 +10,9 @@ void SPI_init(){
     RCC1->APB2ENR |= BIT(12);
 
     gpioA_MODER_state(4, GPIO_MODE_OUTPUT);
+    gpioA_MODER_state(8, GPIO_MODE_OUTPUT);
     GPIOA->BSRR |= BIT(4);
+    GPIOA->BSRR |= BIT(8);
     //driving CS high manually thru GPIO
 
     gpioA_MODER_state(5, GPIO_MODE_ALTERNATE);
@@ -41,10 +43,11 @@ void SPI_init(){
     SPI1->CR1 |= BIT(6);
 };
 
-uint8_t SPI_read(uint8_t address) {
+
+uint8_t SPI_read(uint8_t address, uint8_t cs_pin) {
     //printf("SPI_read ran\r\n");
 
-    GPIOA->BSRR = BIT(4 + 16);
+    GPIOA->BSRR = BIT(cs_pin + 16);
 
     while (!(SPI1->SR & BIT(1))){}
 
@@ -62,14 +65,14 @@ uint8_t SPI_read(uint8_t address) {
 
     while (!(SPI1->SR & BIT(0))){}
 
-    GPIOA->BSRR = BIT(4);
+    GPIOA->BSRR = BIT(cs_pin);
 
     return (uint8_t)SPI1->DR;
 }
 
-void SPI_write(uint8_t address, uint8_t data) {
+void SPI_write(uint8_t address, uint8_t data, uint8_t cs_pin) {
 
-    GPIOA->BSRR = BIT(4 + 16);
+    GPIOA->BSRR = BIT(cs_pin + 16);
 
     while (!(SPI1->SR & BIT(1))){}
 
@@ -89,7 +92,7 @@ void SPI_write(uint8_t address, uint8_t data) {
 
     while (SPI1->SR & BIT(7)){}
 
-    GPIOA->BSRR = BIT(4);
+    GPIOA->BSRR = BIT(cs_pin);
 }
 
 
