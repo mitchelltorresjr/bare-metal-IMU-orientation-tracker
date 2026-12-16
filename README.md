@@ -7,7 +7,7 @@ gyro rotation test of 90 degrees read about 90-104 degrees and settled around 10
 using arm-none-eabi-gcc, flashing via clion terminal with makefile
 
 roadmap:
-- [X] write all needed drivers and register definitions (spi, gpio, uart, gyro, etc...)
+- [X] write all essential drivers and register definitions (spi, gpio, uart, etc...)
 - [X] integrate and calibrate gyro 
 - [ ] integrate and calibrate accelerometer
 - [ ] synthesize both sensors
