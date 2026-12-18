@@ -60,58 +60,53 @@ int main(void) {
 
     printf("%u\r\n", address);
 
+    /*
     int64_t x_angle_udeg = 0;
     int64_t y_angle_udeg = 0;
     int64_t z_angle_udeg = 0;
-
-    while (1) {
-/*
-        int xAvg = 0;
-        int yAvg = 0;
-        int zAvg = 0;
-
-        int samplecount = 0;
-
-       // int sumofsqaures = 0;
-       // int difference = 0;
 */
+    while (1) {
+
         int count = 0;
+    while (count < 500) {
+        if (gyro_ready == 1) {
+            gyro_ready = 0;
 
-        while (count < 500) {
-            if (gyro_ready == 1) {
-                gyro_ready = 0;
+            gyroData data = gyro_read();
 
-                gyroData data = gyro_read();
+            /*
+                            int32_t x_mdps = (data.x - 38) * 70;
+                            int32_t y_mdps = (data.y + 74) * 70;
+                            int32_t z_mdps = (data.z - 4) * 70;
 
+                            x_angle_udeg += (int64_t)x_mdps * u_timegap/1000;
+                            y_angle_udeg += (int64_t)y_mdps * u_timegap/1000;
+                            z_angle_udeg += (int64_t)z_mdps * u_timegap/1000;
 
-                int32_t x_mdps = (data.x - 38) * 70;
-                int32_t y_mdps = (data.y + 74) * 70;
-                int32_t z_mdps = (data.z - 4) * 70;
+                            //printf("%lu\r\n", (unsigned long)u_timegap);
 
-                x_angle_udeg += (int64_t)x_mdps * u_timegap/1000;
-                y_angle_udeg += (int64_t)y_mdps * u_timegap/1000;
-                z_angle_udeg += (int64_t)z_mdps * u_timegap/1000;
+                            //printf("Xmdps: %ld\n Ymdps: %ld\n Zmdps: %ld\r\n", (long)x_mdps, (long)y_mdps, (long)z_mdps);
 
-                //printf("%lu\r\n", (unsigned long)u_timegap);
+                            //printf("Xangle: %ld\n Yangle: %ld\n Zangle: %ld\r\n", (long)x_angle_udeg, (long)y_angle_udeg, (long)z_angle_udeg);
+            */
 
-                //printf("Xmdps: %ld\n Ymdps: %ld\n Zmdps: %ld\r\n", (long)x_mdps, (long)y_mdps, (long)z_mdps);
+            //printf("xraw: %ld\n, yraw %ld\n, zraw: %ld\n\r", (long)(data.x - 38), (long)(data.y+74), (long)(data.z - 4));
+            gyro_packet_maker(data.x, data.y, data.z);
+            count++;
 
-                printf("Xangle: %ld\n Yangle: %ld\n Zangle: %ld\r\n", (long)x_angle_udeg, (long)y_angle_udeg, (long)z_angle_udeg);
+            /*
+                            xAvg += (data.x - 38); // offset of 38
+                            yAvg += (data.y + 70); // offset of -70
+                            zAvg += (data.z - 4); // offset of 4
 
-
-                /*
-                                xAvg += (data.x - 38); // offset of 38
-                                yAvg += (data.y + 70); // offset of -70
-                                zAvg += (data.z - 4); // offset of 4
-
-                                samplecount++;
-                                */
-                count++;
-            }
+                            samplecount++;
+                            */
         }
+    }
 
+        break;
         //printf("X: %d\n Y: %d\n Z: %d\n\r", xAvg/100, yAvg/100, zAvg/100);
-break;
+
     }
 
     return 0;

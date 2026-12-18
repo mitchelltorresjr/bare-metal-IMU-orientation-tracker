@@ -7,6 +7,7 @@
 #include "../inc/gpio.h"
 #include "../inc/exti.h"
 #include "../inc/nvic.h"
+#include "../inc/uart.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -90,5 +91,25 @@ void gyro_init() {
 
     return data;
 
+
+}
+
+void gyro_packet_maker(int16_t x, int16_t y, int16_t z) {
+//transfering as int, changing to float in pyhton
+    uint8_t packet[8];
+
+    packet[0] = 0xAA;
+    packet[1] = 0x55;
+
+    packet[2] = (uint8_t)x;
+    packet[3] = (uint8_t)(x >> 8);
+
+    packet[4] = (uint8_t)y;
+    packet[5] = (uint8_t)(y >> 8);
+
+    packet[6] = (uint8_t)z;
+    packet[7] = (uint8_t)(z >> 8);
+
+    UART_write_buf(packet, sizeof(packet));
 
 }
