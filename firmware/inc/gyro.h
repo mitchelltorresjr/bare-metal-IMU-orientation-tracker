@@ -16,8 +16,9 @@ typedef struct {
 
 gyroData gyro_read();
 
-void gyro_packet_maker(int16_t x, int16_t y, int16_t z);
+void gyro_packet_maker(int16_t x, int16_t y, int16_t z, uint32_t dt);
 
+gyroData gyro_calibrate();
 
 
 

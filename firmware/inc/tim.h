@@ -15,9 +15,9 @@ typedef struct {
     EGR,
     CCMR1,
     CCMR2,
-    CCER,
-    CNT,
-    PSC,
+    CCER;
+    volatile uint32_t CNT;
+    volatile uint32_t PSC,
     ARR,
     gap0,
     CCR1,

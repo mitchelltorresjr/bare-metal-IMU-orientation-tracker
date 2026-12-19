@@ -94,9 +94,9 @@ void gyro_init() {
 
 }
 
-void gyro_packet_maker(int16_t x, int16_t y, int16_t z) {
+void gyro_packet_maker(int16_t x, int16_t y, int16_t z, uint32_t dt){
 //transfering as int, changing to float in pyhton
-    uint8_t packet[8];
+    uint8_t packet[12];
 
     packet[0] = 0xAA;
     packet[1] = 0x55;
@@ -110,6 +110,50 @@ void gyro_packet_maker(int16_t x, int16_t y, int16_t z) {
     packet[6] = (uint8_t)z;
     packet[7] = (uint8_t)(z >> 8);
 
+    packet[8] = (uint8_t)dt;
+    packet[9] = (uint8_t)(dt >> 8);
+    packet[10] = (uint8_t)(dt >> 16);
+    packet[11] = (uint8_t)(dt >> 24);
+
     UART_write_buf(packet, sizeof(packet));
+
+}
+
+gyroData gyro_calibrate() {
+    int64_t x_sum = 0;
+    int64_t y_sum = 0;
+    int64_t z_sum = 0;
+
+    gyroData offset;
+
+    int count = 0;
+
+    while (count < 1000) {
+        if (gyro_ready == 1) {
+            gyro_ready = 0;
+
+            gyroData data = gyro_read();
+
+            x_sum += data.x;
+            y_sum += data.y;
+            z_sum += data.z;
+
+            count++;
+        }
+    }
+    int ys    = (int)y_sum;                  // ~100000 max, fits in int
+    int whole = ys / 1000;
+    int frac  = (ys < 0 ? -ys : ys) % 1000;
+
+    printf("y_sum=%d offset.y=%d exact=%s%d.%03d\r\n",
+           ys, whole,
+           (ys < 0 && whole == 0) ? "-" : "",
+           whole, frac);
+
+    offset.x = (int16_t)(x_sum/1000);
+    offset.y = (int16_t)(y_sum/1000);
+    offset.z = (int16_t)(z_sum/1000);
+
+    return offset;
 
 }
