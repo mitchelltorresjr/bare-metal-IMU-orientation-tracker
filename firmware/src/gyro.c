@@ -141,14 +141,6 @@ gyroData gyro_calibrate() {
             count++;
         }
     }
-    int ys    = (int)y_sum;                  // ~100000 max, fits in int
-    int whole = ys / 1000;
-    int frac  = (ys < 0 ? -ys : ys) % 1000;
-
-    printf("y_sum=%d offset.y=%d exact=%s%d.%03d\r\n",
-           ys, whole,
-           (ys < 0 && whole == 0) ? "-" : "",
-           whole, frac);
 
     offset.x = (int16_t)(x_sum/1000);
     offset.y = (int16_t)(y_sum/1000);

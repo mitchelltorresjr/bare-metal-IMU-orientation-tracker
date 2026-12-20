@@ -1,0 +1,4 @@
+pyserial
+vpython
+numpy
+setuptools<81

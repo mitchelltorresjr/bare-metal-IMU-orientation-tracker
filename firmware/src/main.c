@@ -36,10 +36,10 @@ int main(void) {
 
             gyroData data = gyro_read();
 
-            printf("Corrected: %d %d %d\n",
-       data.x - offset.x,
-       data.y - offset.y,
-       data.z - offset.z);
+       //      printf("Corrected: %d %d %d\n",
+       // data.x - offset.x,
+       // data.y - offset.y,
+       // data.z - offset.z);
 
            /* printf("Raw: %d %d %d | Offset: %d %d %d | Corrected: %d %d %d\n",
        data.x, data.y, data.z,
@@ -48,7 +48,7 @@ int main(void) {
        data.y - offset.y,
        data.z - offset.z);
 */
-            //gyro_packet_maker(data.x - offset.x, data.y - offset.y, data.z - offset.z, timegap);
+            gyro_packet_maker(data.x - offset.x, data.y - offset.y, data.z - offset.z, timegap);
 
 
 
