@@ -3,6 +3,11 @@
 
 // Startup code
 __attribute__((naked, noreturn)) void _reset(void) {
+    //enable fpu
+    *(volatile unsigned long *)0xE000ED88 |= (0xFUL << 20);
+    __asm volatile ("dsb");
+    __asm volatile ("isb");
+
     // Initialise memory
     extern long _sbss, _ebss, _sdata, _edata, _sidata;
     for (long *dst = &_sbss; dst < &_ebss; dst++) *dst = 0;

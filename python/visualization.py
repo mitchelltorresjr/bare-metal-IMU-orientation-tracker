@@ -16,7 +16,7 @@ class OrientationVisualizer:
             pos=vector(2, 2, 0),
             text="gyroscope",
             height=16,
-            ccolor=color.white,
+            color=color.white,
             box=False,
             line=False
         )
@@ -30,26 +30,37 @@ class OrientationVisualizer:
         )
 
 
-    def update(self, x_dps, y_dps, z_dps, x_angle, y_angle, z_angle, dt):
-        self.cube.rotate(angle = radians(x_dps * dt),
-                         axis = vector(1,0,0),)
-        self.cube.rotate(angle = radians(y_dps * dt),
-                         axis = vector(0,1,0),)
-        self.cube.rotate(angle = radians(z_dps * dt),
-                         axis = vector(0,0,1),)
+    def update(self, roll, pitch, yaw, x_dps, y_dps, z_dps, x_angle, y_angle, z_angle, dt):
 
-        rate(1000)
+        if roll is not None and pitch is not None and yaw is not None:
+            r = radians(roll)
+            p = radians(pitch)
+            y = radians(yaw)
 
-        self.gyro_display.text = (
-            f"gyroscope\n"
-            f"X: {x_dps:.2f}°/s\n"
-            f"Y: {y_dps:.2f}°/s\n"
-            f"Z: {z_dps:.2f}°/s\n"
-        )
+            # Rotation matrix: ZYX convention
+            self.cube.axis = vector(
+                cos(y) * cos(p),
+                sin(y) * cos(p),
+                -sin(p)
+            )
 
-        self.angle_display.text = (
-            f"ORIENTATION\n"
-            f"X: {x_angle:.2f}°\n"
-            f"Y: {y_angle:.2f}°\n"
-            f"Z: {z_angle:.2f}°"
-        )
+            self.cube.up = vector(
+                cos(y) * sin(p) * sin(r) - sin(y) * cos(r),
+                sin(y) * sin(p) * sin(r) + cos(y) * cos(r),
+                cos(p) * sin(r)
+            )
+
+        if roll is None or pitch is None or yaw is None:
+            self.gyro_display.text = (
+                f"gyroscope\n"
+                f"X: {x_dps:.2f}°/s\n"
+                f"Y: {y_dps:.2f}°/s\n"
+                f"Z: {z_dps:.2f}°/s\n"
+            )
+
+            self.angle_display.text = (
+                f"ORIENTATION\n"
+                f"X: {x_angle:.2f}°\n"
+                f"Y: {y_angle:.2f}°\n"
+                f"Z: {z_angle:.2f}°"
+            )

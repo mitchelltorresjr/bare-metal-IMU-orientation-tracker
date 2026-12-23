@@ -66,3 +66,4 @@ accelData accel_read() {
 
     return data;
 }
+
