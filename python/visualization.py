@@ -1,3 +1,5 @@
+from string import whitespace
+
 from vpython import *
 
 
@@ -21,8 +23,16 @@ class OrientationVisualizer:
             line=False
         )
         self.angle_display = label(
-            pos=vector(1.30 , 2, 0),
+            pos=vector(1 , 2, 0),
             text="ORIENTATION",
+            height=16,
+            color=color.white,
+            box=False,
+            line=False
+        )
+        self.fusion_display = label(
+            pos=vector(-2, -2, 0),
+            text="FUSION R/P/Y",
             height=16,
             color=color.white,
             box=False,
@@ -50,6 +60,13 @@ class OrientationVisualizer:
                 cos(p) * sin(r)
             )
 
+            self.fusion_display.text = (
+                f"FUSION R/P/Y\n"
+                f"roll: {roll:.2f}°s\n"
+                f"pitch: {pitch:.2f}°s\n"
+                f"yaw: {yaw:.2f}°s\n"
+            )
+
         if roll is None or pitch is None or yaw is None:
             self.gyro_display.text = (
                 f"gyroscope\n"
@@ -59,7 +76,7 @@ class OrientationVisualizer:
             )
 
             self.angle_display.text = (
-                f"ORIENTATION\n"
+                f"ORIENTATION (gyro)\n"
                 f"X: {x_angle:.2f}°\n"
                 f"Y: {y_angle:.2f}°\n"
                 f"Z: {z_angle:.2f}°"

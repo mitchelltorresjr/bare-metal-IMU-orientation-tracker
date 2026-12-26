@@ -53,12 +53,13 @@ fusionData fusion(gyroData gyro, gyroData offset, accelData accel, uint32_t dt) 
     float gyroRoll = roll + (gyro_x_dps * dt_s);
     float gyroPitch = pitch + (gyro_y_dps * dt_s);
 
+
+    //was having an issue when accel pitch approached 90 degrees. roll would also increase. this stops that
     if (fabsf(accelPitch) < 65.0f) {
-        // remainderf takes the shortest way round at ±180
         float rollErr = remainderf(accelRoll - gyroRoll, 360.0f);
         roll = remainderf(gyroRoll + 0.02f * rollErr, 360.0f);
     } else {
-        roll = remainderf(gyroRoll, 360.0f);  // too vertical: gyro only
+        roll = remainderf(gyroRoll, 360.0f);  // use gyro only if above abs(65 deg)
     }
 
     pitch = 0.98f * gyroPitch + 0.02f * accelPitch;
@@ -66,9 +67,9 @@ fusionData fusion(gyroData gyro, gyroData offset, accelData accel, uint32_t dt) 
 
 
 
-    fusionFinal.roll = roll; // SHOULD BE ROLL AND PITCH BUT
-    fusionFinal.pitch = pitch; // FOR SOME REASON IT DOESNT WORK RIGHT NOW
-    fusionFinal.yaw = yaw; // WE MAY NEED ADAPTIVE COMPLEMENTARY FILTER
+    fusionFinal.roll = roll;
+    fusionFinal.pitch = pitch;
+    fusionFinal.yaw = yaw;
 
     return fusionFinal;
 

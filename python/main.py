@@ -1,6 +1,8 @@
 import serial
 import struct
 from visualization import OrientationVisualizer
+import time
+
 
 
 ser = serial.Serial(
@@ -21,32 +23,34 @@ yaw = 0.0
 
 
 visualizer = OrientationVisualizer()
-
+start_time = time.perf_counter()
 while True:
     data = ser.read(1)
     if data == b'\xAA':
         next_byte = ser.read(1)
 
         if next_byte == b'\x56':
-            print("packet found")
+            #print("packet found")
 
             payload = ser.read(12)
             if len(payload) == 12:
-                print("complete payload")
+                #print("complete payload")
                 roll, pitch, yaw, = struct.unpack('<fff', payload)
-                print(roll, pitch, yaw)
+                #print(yaw)
+                elapsed = time.perf_counter() - start_time
+                print(f"90_in_yRETEST2,{elapsed:.3f},{roll:.6f},{pitch:.6f},{yaw:.6f}")
 
                 visualizer.update(roll, pitch, yaw,
-                                  x_dps, y_dps, z_dps,
-                                  x_angle, y_angle, z_angle,
-                                  dt
+                                 None, None, None,
+                                  None, None, None,
+                                None
                                   )
 
         elif next_byte == b'\x55':
             payload = ser.read(10)
 
             if len(payload) == 10:
-                print("complete payload")
+                #print("complete payload")
                 x, y, z, dt_us = struct.unpack('<hhhI', payload)
                 dt = dt_us/1000000
 
@@ -64,6 +68,6 @@ while True:
                      dt
                  )
 
-                print(x_angle,y_angle,z_angle, dt)
+               # print(x_angle,y_angle,z_angle, dt)
 
         #elif next_byte == b'\x57':

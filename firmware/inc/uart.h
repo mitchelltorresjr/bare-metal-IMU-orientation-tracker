@@ -10,7 +10,7 @@
 
 /* lesson learned:
 you MUST declare these volatile, or else the compiler will assume their values cannot change
-during while loops with empty bodies and therefore optimize the whole loop away.
+during while loops with empty bodies outside of the standard flow of the program and therefore optimize the whole loop away.
 */
 
 typedef struct{

@@ -22,7 +22,7 @@ volatile uint32_t MODER,
     AFRH;
 } GPIO;
 
-//only defining gpioA for now
+//only GPIOA needed
 #define GPIOA ((GPIO*) 0x40020000)
 
 #define GPIO_MODE_DEFAULT 0b00
