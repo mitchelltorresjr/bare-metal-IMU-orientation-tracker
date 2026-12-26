@@ -36,9 +36,12 @@ while True:
             if len(payload) == 12:
                 #print("complete payload")
                 roll, pitch, yaw, = struct.unpack('<fff', payload)
+
+
+
                 #print(yaw)
-                elapsed = time.perf_counter() - start_time
-                print(f"90_in_yRETEST2,{elapsed:.3f},{roll:.6f},{pitch:.6f},{yaw:.6f}")
+                #elapsed = time.perf_counter() - start_time
+                #print(f"90_in_yRETEST2,{elapsed:.3f},{roll:.6f},{pitch:.6f},{yaw:.6f}")
 
                 visualizer.update(roll, pitch, yaw,
                                  None, None, None,
