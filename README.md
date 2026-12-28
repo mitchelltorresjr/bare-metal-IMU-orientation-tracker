@@ -1,10 +1,10 @@
 # Bare-Metal IMU Orientation Tracker
 
 Bare metal 3D orientation tracker built 
-with a six-axis IMU and a STM32FO1RE MCU.
+with a six-axis IMU and a STM32F01RE MCU.
 
 The system receives measurements from both the accelerometer and 
-gyroscope via interrupt-driven SPI data transfer, estimates orientation
+gyroscope using data-ready interrupts to trigger sampling via SPI, estimates orientation
 using a complementary filter, and transfers data via UART to a Python app
 for 3D visualization.
 
@@ -115,30 +115,31 @@ Gyroscope & Accelerometer
 Here, SCK, MISO, and MOSI are shared lines between the two IMUs.
 
 | Signal | STM32 Pin | Description |
-|--------|-----------|-------------|
-| SCK      | PA5    | SPI clock |
-| MISO     | PA6    | Sensor to MCU |
-| MOSI     | PA7    | MCU to sensor |
-| CS (Gyro)| PA4    | Gyroscope chip select |
-| CS (Acc) | PA8    | Accelerometer chip select |
-| DRDY     | PA1    | Gyroscope data-ready interrupt |
-| INT1     | PA0    | Accelerometer data-ready interrupt |
-| TX       | PA2    | UART transmission |
-| RX       | PA3    | UART reception |
+|:---|:---:|:---|
+| SCK | `PA5` | SPI clock |
+| MISO | `PA6` | Sensor-to-MCU data |
+| MOSI | `PA7` | MCU-to-sensor data |
+| Gyroscope CS | `PA4` | Gyroscope chip select |
+| Accelerometer CS | `PA8` | Accelerometer chip select |
+| Gyroscope DRDY | `PA1` | Gyroscope data-ready interrupt |
+| Accelerometer INT1 | `PA0` | Accelerometer data-ready interrupt |
+| UART TX | `PA2` | UART transmission |
+| UART RX | `PA3` | UART reception |
+
 
 # Firmware Implementation
 
 ## Peripheral Configuration
 
-I define each individual peripheral manually by declaring them as structures within C. Using the reference manual I find the register offsets and I order them appropriately. I then define the start of the structure as some label I can de-reference later to manually interact with each register. The software is a representation of the physical hardware that exists at specific addresses. I also make sure to declare these registers as volatile as they may change outside of the normal flow of execution (IE. Interrupts).
+I define each individual peripheral manually by declaring them as structures within C. Using the reference manual I find the register offsets and I order them appropriately. I then define the start of the structure as some label I can de-reference later to manually interact with each register. The software is a representation of the physical hardware that exists at specific addresses. I also make sure to declare these registers as volatile as they may change outside of the normal flow of execution (IE. Interrupts or hardware registers changing outside of regular execution flow).
 
 ## Interrupt Driven Sampling
 
-Instead of constantly polling each IMU for data, I implemented interrupt driven sampling. This increases CPU efficiency and ensures measurements are retrieved only when new data is available, preventing duplicates. I enable the proper EXTI lines for interrupt signal transfer, receive the signal, and configure NVIC to interpret the signal correctly and direct the CPU to the vector table where I have two EXTI functions (0 & 1). These functions set a flag that tells main it should now sample the IMU in question.
+Instead of constantly polling each IMU for data, I implemented interrupt driven sampling. This increases CPU efficiency and ensures measurements are retrieved only when new data is available, preventing duplicates. I enable the proper EXTI lines for interrupt signal transfer, receive the signal, and configure NVIC to interpret the signal correctly and direct the CPU to the vector table where I have two EXTI functions (0 & 1). These functions set a flag that my main.c checks. If the flag is 1, it should now sample the IMU in question.
 
 ## Timing and Calibration
 
-We use a 32 bit timer TIM2 in order to measure elapsed time between samples, giving us our delta time. It is gathered from within the gyroscope's interrupt. Each timer count equates to 1 us since the timer is running off of a 16 MHz clock with a prescaler of 15. This makes the conversion from timer ticks to seconds extremely easy and convenient. Integrating angular velocity over time will produce an estimate of angular displacement, however, integrating small measurement errors over time will cause an accumulated drift. In order to combat this, we do two things. 1. upon startup of the firmware, the gyroscope should be completely still upon which it will calibrate the offset of it's X, Y, and Z values in order to get them as close to 0 as possible at rest, thus preventing some initial drift. 2. We fuse two sensors (the gyroscope and accelerometer) to correct drift almost entirely for roll and pitch.
+We use a 32 bit timer TIM2 in order to measure elapsed time between samples, giving us our delta time. It is gathered from within the gyroscope's interrupt. Each timer count equates to 1 us since the timer is running off of a 16 MHz clock with a prescaler of 15 (16MHz/15+1 = 1MHz). This makes the conversion from timer ticks to seconds extremely easy and convenient. Integrating angular velocity over time will produce an estimate of angular displacement, however, integrating small measurement errors over time will cause an accumulated drift. In order to combat this, we do two things. 1. upon startup of the firmware, the gyroscope should be completely still upon which it will calibrate the bias of it's stationary X, Y, and Z values in order to get them as close to 0 as possible at rest (as would be expected of a gyroscope at rest), thus preventing some initial drift. 2. We fuse two sensors (the gyroscope and accelerometer) to correct drift almost entirely for roll and pitch.
 
 ## Sensor Fusion
 
@@ -160,6 +161,83 @@ While collecting measurements I observed there was a problem when Pitch began to
 
 
 ## UART Communication
+
+UART Communication is used for both debugging as well as receiving measurements through a serial receiver. For the former, printf is configured to output onto a serial terminal, making it easy to identify WHO_AM_I registers or check register configurations. As for the latter, we use UART to transmit packets with our processed measurements over to Python, which then takes these packets and unpacks them, allowing them to be used as final measurements for input into Vpython. 
+
+I gave UART an 115200 Baud rate and have Python scan for certain bytes in order for the program to recognize what kind of packet it is receiving. Depending on the packet, the program will use a different struct.unpack parameter in order to specify what type of data is coming in. In this case, the program I wrote takes in both raw gyroscope measurement packets as well as packets that hold the sensor fusion data.
+
+Python is able to identify what packet holds which kind of data by first passing a conditional that says this is the start of a packet (if next_byte = 'xAA'. This is known as the synchronization byte), and then checking two other conditionals. It checks if the byte after next_byte is either x56 or x55. If it's x56, Python knows its receiving sensor fusion data. Otherwise, it's receiving raw gyro measurements.
+
+### Packet Structure
+
+| Packet Type | Header | Payload |
+|---|---|---|
+| Gyroscope | `0xAA 0x55` | X, Y, Z angular velocity, elapsed time (`dt`) |
+| Sensor Fusion | `0xAA 0x56` | Roll, Pitch, Yaw |
+
+The first byte (`0xAA`) is the synchronization byte, while the second byte identifies the packet type.
+
+The program uses PySerial in order to act as a serial receiver. This is what allows for UART communications between the MCU and Python, thus allowing us to actually get our data to the visualization. This is done by simply passing the values into an update function's parameters that changes every time a new packet is sent, showing us in real time the change in roll, pitch, and yaw (as well as XYZ from the gyro alone).
+
+
+# Experimental Results
+
+## Methodology
+
+5 Trials for Pre and Post sensor fusion each. 10 trials total.
+60 seconds per trial
+Gyroscope calibration performed at startup.
+Sensor kept completely stationary.
+Measurements recorded and plotted using R/ggplot2
+
+## Drift Pre and Post Sensor Fusion
+
+### Pre-Sensor Fusion
+
+<img width="731" height="425" alt="Gyro X-axis Drift" src="https://github.com/user-attachments/assets/4d13ca60-d422-407e-8ec3-19a9490ed798" />
+<img width="731" height="425" alt="Gyro Y-axis Drift" src="https://github.com/user-attachments/assets/ba2a5966-3681-45a8-95a5-9c799a755045" />
+<img width="731" height="425" alt="Gyro Z-axis Drift" src="https://github.com/user-attachments/assets/ea76c3cd-2680-472b-90e0-9431df294309" />
+
+Here we can see the way that the gyroscope's X, Y, and Z values drift over time. Please note that this is drift AFTER the gyro is calibrated at start up (see Timing and Calibration). 
+
+We see a somewhat erratic drift depending on the trial, but the overarching pattern shows that the gyro consistently moves away from the baseline over the 60 second period, which is what we wished to avoid with calibration alone. Because the gyroscope relies on integrating angular velocity over time, small measurement errors can cause increasing drift in an axis.
+
+### Post-Sensor Fusion
+
+Sensor fusion dramatically reduces drift by combining the gyroscope's responsive measurements with the accelerometers gravity based tilt reference. Using these two sensors in tandem allows us to produce a great improvement in both Roll and Pitch reduction compared to our previous gyro-only integration.
+
+The two spikes you see in the data likely come from outside interference and human error, as they only happen 3 times among all 10 trials near the start, around the time it's most likely to have been vibrated or moved somehow. The exact cause of the spikes was not conclusively determined, but this may be one explanation for them.
+ 
+<img width="731" height="425" alt="Fusion Roll Drift" src="https://github.com/user-attachments/assets/40d25077-de9a-444e-a4b8-a4225ea78080" />
+
+Roll seems to have a strange offset of about -6.3, which I attribute to the fact that both the accelerometer and gyroscope are attached to a breadboard at a slight angle.
+
+<img width="731" height="425" alt="Fusion Pitch Drift" src="https://github.com/user-attachments/assets/1c4cbf38-0da7-401f-9506-aad859054e78" />
+
+Unfortunately, an accelerometer cannot correct the drift of Yaw since gravity does not provide a reference for rotation about the vertical axis, so it drifts nonetheless. It relies solely on the gyroscope integration, which means the results change very little from the Pre-Sensor fusion measurements.
+
+<img width="731" height="425" alt="Fusion Yaw Drift" src="https://github.com/user-attachments/assets/107ca713-765f-4489-b4a5-b103ccc6aa10" />
+
+### Average Angular Drift After 60 Seconds
+
+The following table compares the average absolute change in orientation
+between gyroscope-only integration and sensor fusion across the recorded trials.
+
+| Measurement | Gyroscope Only | Sensor Fusion |
+|:---|:---:|:---:|
+| Roll (X-axis) | 2.91° | 0.30° |
+| Pitch (Y-axis) | 2.97° | 0.23° |
+| Yaw (Z-axis) | 2.03° | 2.51° |
+
+Values represent the average absolute difference between the initial
+and final angle measurements across the recorded trials.
+
+
+
+
+
+
+
 
 
 
