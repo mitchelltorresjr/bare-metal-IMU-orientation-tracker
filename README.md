@@ -82,33 +82,25 @@ The STM32 firmware handles sensor acquisition and orientation estimation
 thru sensor fusion. Python handles decoding the packets it receives and passing
 them into the visualization
 
-Gyroscope & Accelerometer
-          |
-          | Data-ready interrupt
-          v
-     STM32 Firmware
-          |
-          | Read raw measurements via SPI
-          v
-     Sensor Calibration
-          |
-          v
-     Measurement Processing
-          |
-          v
-     Complementary Filter
-          |
-          | Orientation estimate
-          v
-     UART Transmission
-          |
-          v
-     Python Application
-          |
-          | Decode incoming packets
-          v
-     VPython 3D Visualization
+```mermaid
+flowchart TD
+    A["Gyroscope & Accelerometer"]
+    B["STM32 Firmware"]
+    C["Sensor Calibration"]
+    D["Measurement Processing"]
+    E["Complementary Filter"]
+    F["UART Transmission"]
+    G["Python Application"]
+    H["VPython 3D Visualization"]
 
+    A -->|Data-ready interrupt| B
+    B -->|Read raw measurements via SPI| C
+    C --> D
+    D --> E
+    E -->|Orientation estimate| F
+    F --> G
+    G -->|Decode incoming packets| H
+```
 
 # Hardware & Wiring
 
