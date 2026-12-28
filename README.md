@@ -210,7 +210,7 @@ The two spikes you see in the data likely come from outside interference and hum
  
 <img width="731" height="425" alt="Fusion Roll Drift" src="https://github.com/user-attachments/assets/40d25077-de9a-444e-a4b8-a4225ea78080" />
 
-Roll seems to have a strange offset of about -6.3, which I attribute to the fact that both the accelerometer and gyroscope are attached to a breadboard at a slight angle.
+Roll seems to have a strange offset of about -6.95, which I attribute to the fact that both the accelerometer and gyroscope are attached to a breadboard at a slight angle.
 
 <img width="731" height="425" alt="Fusion Pitch Drift" src="https://github.com/user-attachments/assets/1c4cbf38-0da7-401f-9506-aad859054e78" />
 
