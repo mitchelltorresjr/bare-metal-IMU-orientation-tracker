@@ -179,18 +179,20 @@ The first byte (`0xAA`) is the synchronization byte, while the second byte ident
 
 The program uses PySerial in order to act as a serial receiver. This is what allows for UART communications between the MCU and Python, thus allowing us to actually get our data to the visualization. This is done by simply passing the values into an update function's parameters that changes every time a new packet is sent, showing us in real time the change in roll, pitch, and yaw (as well as XYZ from the gyro alone).
 
-
 # Experimental Results
 
-## Methodology
+## Drift Pre and Post Sensor Fusion
+
+### Methodology
 
 5 Trials for Pre and Post sensor fusion each. 10 trials total.
-60 seconds per trial
-Gyroscope calibration performed at startup.
-Sensor kept completely stationary.
-Measurements recorded and plotted using R/ggplot2
 
-## Drift Pre and Post Sensor Fusion
+60 seconds per trial.
+Gyroscope calibration performed at startup.
+
+Sensor kept completely stationary.
+
+Measurements recorded and plotted using R/ggplot2.
 
 ### Pre-Sensor Fusion
 
@@ -231,6 +233,43 @@ between gyroscope-only integration and sensor fusion across the recorded trials.
 
 Values represent the average absolute difference between the initial
 and final angle measurements across the recorded trials.
+
+## 90 Degree Tilt Tests
+
+
+### Methodology
+
+3 Trials per Axis, with 2 retests for the Y axis. 11 Trials in total.
+
+Each trial lasting about 14-17 seconds.
+
+Calibration performed at startup.
+
+Rough estimate of 90 degrees was used, so results may not be exact.
+
+Measurements recorded and plotted using R/ggplot2.
+
+### Tilt Test
+
+This test evaluates the system's ability to estimate orientation when the IMU is tilted about 90 degrees about each axis.
+
+Here we can see that tilting the board 90 degrees about each axis worked quite well. Each measurement seemed to approach an absolute value of about 85-100 degrees, which may be attributed to the fact that I had no 90 degree reference to work off of, alongside the fact that the boards are placed on a breadboard and already titled during testing.
+
+<img width="731" height="425" alt="90deg_x_y_z" src="https://github.com/user-attachments/assets/4c50a9ea-f6df-4145-9212-6b078617bad0" />
+
+### The Y Retests
+
+During the Y test of the 90 degree tilt, I observed a large jump in the estimated roll angle (see Sensor Fusion). This occurs because the accelerometer based roll estimate becomes largely unstable as pitch approaches 90 degrees.
+
+<img width="731" height="425" alt="90_in_y" src="https://github.com/user-attachments/assets/b7708044-586a-4323-b4c9-5e00eaae9d21" />
+
+This issue was fixed by the method mentioned previously. Making the complementary filter I was using for the sensor fusion adaptive. That meant that as the pitch angle approached 90 degrees, it would solely rely on the gyroscope for measurement, mostly solving the issue and stunting the amount of change in roll.
+
+These next two tests demonstrated the improvement in roll stability during the Y-axis tilt after the adaptive part of the filter was implemented, reducing the roll variation in the initial three Y-axis tests.
+
+<img width="731" height="425" alt="90_in_y_post-fix" src="https://github.com/user-attachments/assets/95b7f403-db18-484b-83e6-949bc44090ba" />
+
+
 
 
 
