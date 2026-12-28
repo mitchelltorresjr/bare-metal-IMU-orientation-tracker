@@ -214,9 +214,9 @@ Roll seems to have a strange offset of about -6.3, which I attribute to the fact
 
 <img width="731" height="425" alt="Fusion Pitch Drift" src="https://github.com/user-attachments/assets/1c4cbf38-0da7-401f-9506-aad859054e78" />
 
-Unfortunately, an accelerometer cannot correct the drift of Yaw since gravity does not provide a reference for rotation about the vertical axis, so it drifts nonetheless. It relies solely on the gyroscope integration, which means the results change very little from the Pre-Sensor fusion measurements.
-
 <img width="731" height="425" alt="Fusion Yaw Drift" src="https://github.com/user-attachments/assets/107ca713-765f-4489-b4a5-b103ccc6aa10" />
+
+Unfortunately, an accelerometer cannot correct the drift of Yaw since gravity does not provide a reference for rotation about the vertical axis, so it drifts nonetheless. It relies solely on the gyroscope integration, which means the results change very little from the Pre-Sensor fusion measurements.
 
 ### Average Angular Drift After 60 Seconds
 
