@@ -3,7 +3,7 @@
 Bare metal 3D orientation tracker built 
 with a six-axis IMU and a STM32F01RE MCU.
 
-<img width="400" height="225" alt="Timeline 1" src="https://github.com/user-attachments/assets/1d5b0723-33eb-4025-a770-edd67fb4ba21" />
+<img width="800" height="450" alt="image" src="https://github.com/user-attachments/assets/f11725f8-f7ff-43f6-934d-bb08d4cf79f8" />
 
 The system receives measurements from both the accelerometer and 
 gyroscope using data-ready interrupts to trigger sampling via SPI, estimates orientation
