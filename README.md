@@ -59,6 +59,8 @@ vendor-provided hardware abstraction libraries.
 - [X] implement sensor fusion
 - [X] complete visualization with both sensors
 - [ ] complete project documentation
+- [ ] use quaternions for angle calculations (addresses pitch issue)
+
 
 # System Architecture 
 
