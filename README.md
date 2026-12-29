@@ -266,15 +266,23 @@ These next two tests demonstrated the improvement in roll stability during the Y
 Tracking orientation in 3D using a six-axis IMU comes with certain limitations. There are four main ones here that could be resolved through further experimentation, added sensors, or use of more advanced sensor fusion techniques. These could be explored during future development if need be.
 
 1. Yaw Drift.
+
+   
    Yaw drift is mainly corrected through the use of a magnetometer which this project lacks. Yaw is unable to be corrected using gravity as roll and pitch are, so it continues to accumulate drift. This may be a problem in certain applications but for a simple 3D visualization we can ignore this for now.
 
 2. Linear Acceleration
+
+   
    Fusing the accelerometer measurements with the gyroscope measurements introduces the possibility of linear acceleration effecting the tilt estimates of the apparatus. These tilt estimates may be unreliable when the apparatus experiences significant enough linear acceleration. In the short term, this can be corrected by switching to gyroscope only manipulation during periods of acceleration.
 
 3. Gyroscope Bias
+
+   
    Bias varies with temperature and other operating conditions in this project, so additional drift may be added depending on the design of the apparatus or how long the gyroscope has been running. We can account for this by reading the gyroscope's temperature bits and adjusting offset accordingly, but again, for this project, we omit this.
 
 4. Orientation Singularities
+
+
    Roll estimation becomes questionable near vertical pitch angles (see Sensor Fusion) so a more advanced angle calculation may be used to avoid the issue.
 
 # Build and Run
