@@ -122,6 +122,15 @@ Here, SCK, MISO, and MOSI are shared lines between the two IMUs.
 | UART TX | `PA2` | UART transmission |
 | UART RX | `PA3` | UART reception |
 
+Here is a visual of my setup. Ideally the boards should be level but I could not afford to put a proper apparatus together. UART2 is used, so UART's TX and RX pins are internal.
+
+<img width="2880" height="2160" alt="image" src="https://github.com/user-attachments/assets/0e63654b-af4f-4f66-abb3-bb2b4954acf8" />
+
+<img width="2503" height="2160" alt="image" src="https://github.com/user-attachments/assets/e7162542-8d7a-4386-9540-7db67f30f28e" />
+
+<img width="2160" height="2880" alt="image" src="https://github.com/user-attachments/assets/3f5bff13-71fa-4800-bfa3-91e6cfc5e0a8" />
+
+
 
 # Firmware Implementation
 
