@@ -1,6 +1,6 @@
 # Bare-Metal IMU Orientation Tracker
 
-<img width="280" height="498" alt="5F3124C2-89E2-41FB-BA79-A9FAE61109FF(1)" src="https://github.com/user-attachments/assets/77c7ed37-a8ae-4a91-a5b9-db0b9656f13b" />
+<img width="400" height="225" alt="Timeline 1" src="https://github.com/user-attachments/assets/1d5b0723-33eb-4025-a770-edd67fb4ba21" />
 
 Bare metal 3D orientation tracker built 
 with a six-axis IMU and a STM32F01RE MCU.
