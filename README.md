@@ -283,11 +283,62 @@ Tracking orientation in 3D using a six-axis IMU comes with certain limitations. 
 4. Orientation Singularities
 
 
-   Roll estimation becomes questionable near vertical pitch angles (see Sensor Fusion) so a more advanced angle calculation may be used to avoid the issue.
+   Roll estimation becomes questionable near vertical pitch angles (see Sensor Fusion) so a more advanced angle calculation may be used to avoid the issue. Rotating the board continuously also leads to high jumps in yaw. This is a limitation of the Euler angle representation and can be remedied via using quaternions to represent the 3D orientation.
 
 # Build and Run
 
-WIP
+## Prerequisites
+
+- ARM GNU Toolchain (arm-none-eabi-gcc)
+- GNU Make
+- ST-LINK (st-flash)
+- Python 3.12
+- STM32 NUCLEO-401RE via USB
+- Configured six-axis IMU hardware
+
+## Steps
+
+### 1. Clone the repository
+```
+git clone https://github.com/mitchelltorresjr/bare-metal-IMU-orientation-tracker.git
+cd bare-metal-IMU-orientation-tracker
+```
+### 2. Build the firmware
+```
+cd firmware
+make
+```
+
+### 3. Flash the STM32
+```
+st-flash write firmware.bin 0x08000000
+```
+
+### 4. Setup Python
+
+```
+cd ../python
+
+python -m venv .venv
+
+.venv\Scripts\activate
+```
+Install dependencies
+```
+pip install -r requirements.txt
+```
+
+### 5. Run the Visualization
+Connect your STM32 and make sure the serial port specified at the top of main.py (says COM__) matches your ST-LINK virtual COM port. In main.py, it is set to COM3
+
+From there, you can simply launch the app by running main.py from within the python folder.
+
+The app will display a cube and after a short calibration, the cube will begin to move according to how the apparatus is manipulated
+
+NOTE: You should reset the STM32 firmware via the reset button on the MCU in order to recalibrate the system while the Python app is running. Keep the boards entirely still during this process. If nothing happens upon startup, simply hit the reset button and wait until the measurements appear on screen
+
+Please make sure nothing but Python is trying to use the COM port. Close any serial monitors or receivers before running.
+
 
 
 
