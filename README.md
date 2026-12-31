@@ -60,7 +60,7 @@ vendor-provided hardware abstraction libraries.
 - [X] integrate accelerometer
 - [X] implement sensor fusion
 - [X] complete visualization with both sensors
-- [ ] complete project documentation
+- [X] complete project documentation
 - [ ] use quaternions for angle calculations (addresses pitch issue)
 
 
